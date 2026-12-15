@@ -43,11 +43,9 @@ class LegalHoliday extends AbstractTyme {
       return fromYmd(year, month, day.getDay());
     }
     List<String> l = [];
-    String reg = '${year.toString().padLeft(4, '0')}\\d{4}[0-1][0-8][\\+\\-]\\d{2}';
+    String reg = '%04d\\d{4}[0-1][0-8][\\+\\-]\\d{2}';
     String today = '${year.toString().padLeft(4, '0')}${month.toString().padLeft(2, '0')}${day.getDay().toString().padLeft(2, '0')}';
-    RegExp regex = RegExp(reg);
-    Iterable<Match> matches = regex.allMatches(data);
-    for (Match match in matches) {
+    for (Match match in RegExp(reg.replaceFirst('%04d', year.toString().padLeft(4, '0'))).allMatches(data)) {
       l.add(match.group(0)!);
     }
     int index = -1;
@@ -63,46 +61,27 @@ class LegalHoliday extends AbstractTyme {
     }
     index += n;
     int y = year;
-    if (n > 0) {
-      while (index >= size) {
+    while (index >= size || index < 0) {
+      if (index >= size) {
         index -= size;
         y += 1;
-        l.clear();
-        reg = '${y.toString().padLeft(4, '0')}\\d{4}[0-1][0-8][\\+\\-]\\d{2}';
-        regex = RegExp(reg);
-        matches = regex.allMatches(data);
-        for (Match match in matches) {
-          l.add(match.group(0)!);
-        }
-        size = l.length;
-        if (size < 1) {
-          return null;
-        }
-      }
-    } else {
-      while (index < 0) {
+      } else {
         y -= 1;
-        l.clear();
-        reg = '${y.toString().padLeft(4, '0')}\\d{4}[0-1][0-8][\\+\\-]\\d{2}';
-        regex = RegExp(reg);
-        matches = regex.allMatches(data);
-        for (Match match in matches) {
-          l.add(match.group(0)!);
-        }
-        size = l.length;
-        if (size < 1) {
-          return null;
-        }
+      }
+      l.clear();
+      for (Match match in RegExp(reg.replaceFirst('%04d', y.toString().padLeft(4, '0'))).allMatches(data)) {
+        l.add(match.group(0)!);
+      }
+      size = l.length;
+      if (size < 1) {
+        return null;
+      }
+      if (index < 0) {
         index += size;
       }
     }
     String d = l[index];
-    return LegalHoliday(
-      int.parse(d.substring(0, 4)),
-      int.parse(d.substring(4, 6)),
-      int.parse(d.substring(6, 8)),
-      d,
-    );
+    return LegalHoliday(int.parse(d.substring(0, 4)), int.parse(d.substring(4, 6)), int.parse(d.substring(6, 8)), d);
   }
 
   @override

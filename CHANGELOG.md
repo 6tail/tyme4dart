@@ -45,3 +45,15 @@
 
 ## [1.5.1] - 2026-11-06
 1. Added: 2027 legal holidays.
+
+## [1.5.2] - 2026-12-15
+1. Added: getMonthValue() to replace the deprecated getMonthWithLeap(), returning a negative number when the month is a leap month.
+2. Fixed: Error when getting the day list of a solar month in October 1582.
+3. Fixed: Errors or false matches when searching, deleting, or updating events whose names contain regular expression special characters.
+4. Fixed: Searching, deleting, or updating events mistakenly affecting another event when one event name is a prefix of another.
+5. Fixed: Missing single-character events when getting all events.
+6. Fixed: Error when date overflow occurs due to event delay days (negative delay), now returns null.
+7. Optimized: Eliminated redundant calculations of Jupiter direction, TwelveStar and TwentyEightStar.
+8. Optimized: Improved performance of calculating the SixtyCycle of the hour.
+9. Optimized: More abstraction and refactoring to reduce duplicate code.
+10. Optimized: RabByungDay reuses the name of LunarDay.

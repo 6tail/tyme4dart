@@ -1,16 +1,14 @@
 import '../lunar/lunar_month.dart';
-import '../unit/month_unit.dart';
+import '../unit/abstract_leap_month.dart';
+import '../unit/abstract_year.dart';
 import 'rab_byung_day.dart';
 import 'rab_byung_year.dart';
 
 /// 藏历月，仅支持藏历1950年十二月至藏历2050年十二月
 ///
 /// Author: 6tail
-class RabByungMonth extends MonthUnit {
+class RabByungMonth extends AbstractLeapMonth {
   static const List<String> alias = ['神变月', '苦行月', '具香月', '萨嘎月', '作净月', '明净月', '具醉月', '具贤月', '天降月', '持众月', '庄严月', '满意月'];
-
-  /// 是否闰月
-  late final bool leap;
 
   /// 特殊日数据 (年*13+月索引 -> 日数组)
   static final Map<int, List<int>> _days = {};
@@ -54,10 +52,9 @@ class RabByungMonth extends MonthUnit {
     }
   }
 
-  RabByungMonth(int year, int month): super(year, month.abs()) {
+  RabByungMonth(int year, int month): super(year, month) {
     _initData();
     validate(year, month);
-    leap = month < 0;
   }
 
   RabByungMonth.fromYm(int year, int month): this(year, month);
@@ -65,25 +62,8 @@ class RabByungMonth extends MonthUnit {
   /// 藏历年
   RabByungYear getRabByungYear() => RabByungYear.fromYear(year);
 
-  /// 月（闰月返回负数）
-  int getMonthWithLeap() => leap ? -month : month;
-
-  /// 位于当年的索引
-  int getIndexInYear() {
-    int index = month - 1;
-    if (leap) {
-      index += 1;
-    } else {
-      int leapMonth = getRabByungYear().getLeapMonth();
-      if (leapMonth > 0 && month > leapMonth) {
-        index += 1;
-      }
-    }
-    return index;
-  }
-
-  /// 是否闰月
-  bool isLeap() => leap;
+  @override
+  AbstractYear getAbstractYear() => getRabByungYear();
 
   @override
   String getName() => (leap ? '闰' : '') + LunarMonth.names[month - 1];
@@ -92,49 +72,20 @@ class RabByungMonth extends MonthUnit {
   String getAlias() => (leap ? '闰' : '') + alias[month - 1];
 
   @override
-  String toString() => getRabByungYear().toString() + getName();
-
-  @override
   RabByungMonth next(int n) {
-    if (n == 0) {
-      return RabByungMonth.fromYm(getYear(), getMonthWithLeap());
-    }
-    int m = getIndexInYear() + 1 + n;
-    RabByungYear y = getRabByungYear();
-    if (n > 0) {
-      int monthCount = y.getMonthCount();
-      while (m > monthCount) {
-        m -= monthCount;
-        y = y.next(1);
-        monthCount = y.getMonthCount();
-      }
-    } else {
-      while (m <= 0) {
-        y = y.next(-1);
-        m += y.getMonthCount();
-      }
-    }
-    bool leap = false;
-    int leapMonth = y.getLeapMonth();
-    if (leapMonth > 0) {
-      if (m == leapMonth + 1) {
-        leap = true;
-      }
-      if (m > leapMonth) {
-        m--;
-      }
-    }
-    return RabByungMonth.fromYm(y.getYear(), leap ? -m : m);
+    var m = super.next(n);
+    return RabByungMonth.fromYm(m.year, m.getMonthValue());
   }
 
   /// 首日
-  RabByungDay getFirstDay() => RabByungDay(getYear(), getMonthWithLeap(), 1);
+  @override
+  RabByungDay getFirstDay() => RabByungDay(getYear(), getMonthValue(), 1);
 
   /// 本月的藏历日列表
   List<RabByungDay> getDays() {
     List<RabByungDay> l = [];
     int y = getYear();
-    int m = getMonthWithLeap();
+    int m = getMonthValue();
     List<int> missDays = getMissDays();
     List<int> leapDays = getLeapDays();
     for (int i = 1; i < 31; i++) {
@@ -150,6 +101,7 @@ class RabByungMonth extends MonthUnit {
   }
 
   /// 当月天数
+  @override
   int getDayCount() => 30 + getLeapDays().length - getMissDays().length;
 
   /// 特殊日子列表（闰日为正，缺日为负）

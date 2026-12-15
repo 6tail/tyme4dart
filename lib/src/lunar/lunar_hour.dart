@@ -73,7 +73,7 @@ class LunarHour extends SecondUnit {
   }
 
   /// 黄道黑道十二神
-  TwelveStar getTwelveStar() => TwelveStar(getSixtyCycle().getEarthBranch().index + (8 - getSixtyCycleHour().getDay().getEarthBranch().index % 6) * 2);
+  TwelveStar getTwelveStar() => TwelveStar.fromHour(getSixtyCycleHour().getDay(), getSixtyCycle());
 
   /// 九星（时家紫白星歌诀：三元时白最为佳，冬至阳生顺莫差，孟日七宫仲一白，季日四绿发萌芽，每把时辰起甲子，本时星耀照光华，时星移入中宫去，顺飞八方逐细查。夏至阴生逆回首，孟归三碧季加六，仲在九宫时起甲，依然掌中逆轮跨。）
   NineStar getNineStar() {

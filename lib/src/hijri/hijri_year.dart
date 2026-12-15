@@ -1,12 +1,12 @@
 import '../abstract_culture.dart';
-import '../unit/year_unit.dart';
+import '../unit/abstract_year.dart';
 import 'hijri_month.dart';
 
 /// 回历年
 ///
 /// Author: 6tail
-class HijriYear extends YearUnit {
-  HijriYear(int year): super(year) {
+class HijriYear extends AbstractYear {
+  HijriYear(super.year) {
     validate(year);
   }
 
@@ -25,9 +25,6 @@ class HijriYear extends YearUnit {
     int i = indexOfSize(year - 1, 30);
     return i == 1 || i == 4 || i == 6 || i == 9 || i == 12 || i == 15 || i == 17 || i == 20 || i == 23 || i == 25 || i == 28;
   }
-
-  @override
-  String getName() => '$year年';
 
   @override
   HijriYear next(int n) => HijriYear(year + n);

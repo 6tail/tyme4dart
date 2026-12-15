@@ -1,5 +1,6 @@
 import '../abstract_culture.dart';
-import '../unit/month_unit.dart';
+import '../unit/abstract_month.dart';
+import '../unit/abstract_year.dart';
 import 'solar_day.dart';
 import 'solar_season.dart';
 import 'solar_week.dart';
@@ -8,13 +9,13 @@ import 'solar_year.dart';
 /// 公历月
 ///
 /// Author: 6tail
-class SolarMonth extends MonthUnit {
+class SolarMonth extends AbstractMonth {
   static const List<String> names = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
 
   /// 每月天数
   static const List<int> days = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  SolarMonth(int year, int month) : super(year, month) {
+  SolarMonth(super.year, super.month) {
     validate(year, month);
   }
 
@@ -28,7 +29,11 @@ class SolarMonth extends MonthUnit {
   /// 公历年
   SolarYear getSolarYear() => SolarYear(year);
 
+  @override
+  AbstractYear getAbstractYear() => getSolarYear();
+
   /// 天数（1582年10月只有21天)
+  @override
   int getDayCount() {
     if (1582 == year && 10 == month) {
       return 21;
@@ -47,14 +52,8 @@ class SolarMonth extends MonthUnit {
   /// 公历季度
   SolarSeason getSeason() => SolarSeason(year, getIndexInYear() ~/ 3);
 
-  /// 周数
-  int getWeekCount(int start) => ((indexOfSize(getFirstDay().getWeek().getIndex() - start, 7) + getDayCount()) / 7).ceil();
-
   @override
   String getName() => names[getIndexInYear()];
-
-  @override
-  String toString() => '${getSolarYear()}${getName()}';
 
   @override
   SolarMonth next(int n) {
@@ -64,19 +63,22 @@ class SolarMonth extends MonthUnit {
 
   /// 公历周列表
   /// [start]星期几作为一周的开始，1234560分别代表星期一至星期天
-  List<SolarWeek> getWeeks(int start) {
-    int size = getWeekCount(start);
-    List<SolarWeek> l = [];
-    for (int i = 0; i < size; i++) {
-      l.add(SolarWeek.fromYm(year, month, i, start));
-    }
-    return l;
-  }
+  List<SolarWeek> getWeeks(int start) => List.generate(getWeekCount(start), (i) => SolarWeek.fromYm(year, month, i, start));
 
   /// 公历日列表
   List<SolarDay> getDays() {
-    int size = getDayCount();
+    if (1582 == year && 10 == month) {
+      List<SolarDay> l = [];
+      for (int i = 1; i <= 4; i++) {
+        l.add(SolarDay(year, month, i));
+      }
+      for (int i = 15; i <= 31; i++) {
+        l.add(SolarDay(year, month, i));
+      }
+      return l;
+    }
     List<SolarDay> l = [];
+    int size = getDayCount();
     for (int i = 1; i <= size; i++) {
       l.add(SolarDay.fromYmd(year, month, i));
     }
@@ -84,7 +86,6 @@ class SolarMonth extends MonthUnit {
   }
 
   /// 本月第1天
-  SolarDay getFirstDay() {
-    return SolarDay(year, month, 1);
-  }
+  @override
+  SolarDay getFirstDay() => SolarDay(year, month, 1);
 }

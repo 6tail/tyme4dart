@@ -56,10 +56,7 @@ class SixtyCycleMonth extends AbstractTyme {
   }
 
   /// 太岁方位
-  Direction getJupiterDirection() {
-    int n = [7, -1, 1, 3][month.getEarthBranch().next(-2).getIndex() % 4];
-    return n == -1 ? month.getHeavenStem().getDirection() : Direction.fromIndex(n);
-  }
+  Direction getJupiterDirection() => Direction.monthJupiter(month);
 
   /// 首日（节令当天）
   SixtyCycleDay getFirstDay() => SixtyCycleDay.fromSolarDay(SolarTerm(year.getYear(), 3 + getIndexInYear() * 2).getSolarDay());

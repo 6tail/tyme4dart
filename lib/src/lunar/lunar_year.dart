@@ -1,21 +1,17 @@
 import '../abstract_culture.dart';
-import '../culture/direction.dart';
 import '../culture/kitchen_god_steed.dart';
-import '../culture/star/nine/nine_star.dart';
-import '../culture/twenty.dart';
-import '../sixtycycle/sixty_cycle.dart';
-import '../unit/year_unit.dart';
+import '../unit/abstract_traditional_year.dart';
 import 'lunar_month.dart';
 
 /// 农历年
 ///
 /// Author: 6tail
-class LunarYear extends YearUnit {
+class LunarYear extends AbstractTraditionalYear {
 
   /// 缓存{闰月:年}
   static final List<List<int>> _leap = _initLeap();
 
-  LunarYear(int year): super(year) {
+  LunarYear(super.year) {
     validate(year);
   }
 
@@ -28,9 +24,6 @@ class LunarYear extends YearUnit {
     return LunarYear(year);
   }
 
-  /// 干支
-  SixtyCycle getSixtyCycle() => SixtyCycle(year - 4);
-
   /// 天数
   int getDayCount() {
     int n = 0;
@@ -40,26 +33,15 @@ class LunarYear extends YearUnit {
     return n;
   }
 
-  /// 月数
-  int getMonthCount() => getLeapMonth() < 1 ? 12 : 13;
-
   /// 名称，依据国家标准《农历的编算和颁行》GB/T 33661-2017，农历年有2种命名方法：干支纪年法和生肖纪年法，这里默认采用干支纪年法。
   @override
   String getName() => '农历${getSixtyCycle()}年';
-
-  /// 运
-  Twenty getTwenty() => Twenty(((year - 1864) / 20).floor());
-
-  /// 九星
-  NineStar getNineStar() => NineStar(63 + getTwenty().getSixty().getIndex() * 3 - getSixtyCycle().getIndex());
-
-  /// 太岁方位
-  Direction getJupiterDirection() => Direction([0, 7, 7, 2, 3, 3, 8, 1, 1, 6, 0, 0][getSixtyCycle().getEarthBranch().getIndex()]);
 
   @override
   LunarYear next(int n) => LunarYear(year + n);
 
   /// 闰月数字，1代表闰1月，0代表无闰月
+  @override
   int getLeapMonth() {
     if (year == -1) {
       return 11;

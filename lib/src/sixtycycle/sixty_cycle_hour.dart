@@ -48,7 +48,7 @@ class SixtyCycleHour extends AbstractTyme {
 
     SolarTerm term = solarTime.getTerm();
     int index = term.getIndex() - 3;
-    if (index < 0 && term.getJulianDay().getSolarTime().isAfter(SolarTerm(solarYear, 3).getJulianDay().getSolarTime())) {
+    if (index < 0 && term.getJulianDay().getSolarTime().isAfter(springSolarTime)) {
       index += 24;
     }
     SixtyCycle d = lunarDay.getSixtyCycle();
@@ -91,7 +91,7 @@ class SixtyCycleHour extends AbstractTyme {
     return NineStar(index);
   }
 
-  TwelveStar getTwelveStar() => TwelveStar(hour.getEarthBranch().getIndex() + (8 - getDay().getEarthBranch().getIndex() % 6) * 2);
+  TwelveStar getTwelveStar() => TwelveStar.fromHour(getDay(), hour);
 
   List<Taboo> getRecommends() => Taboo.getHourRecommends(getDay(), hour);
 

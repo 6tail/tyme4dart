@@ -1,6 +1,6 @@
 import '../abstract_culture.dart';
 import '../rabbyung/rab_byung_year.dart';
-import '../unit/year_unit.dart';
+import '../unit/abstract_year.dart';
 import 'solar_half_year.dart';
 import 'solar_month.dart';
 import 'solar_season.dart';
@@ -8,8 +8,8 @@ import 'solar_season.dart';
 /// 公历年
 ///
 /// Author: 6tail
-class SolarYear extends YearUnit {
-  SolarYear(int year): super(year) {
+class SolarYear extends AbstractYear {
+  SolarYear(super.year) {
     validate(year);
   }
 
@@ -35,9 +35,6 @@ class SolarYear extends YearUnit {
     }
     return (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
   }
-
-  @override
-  String getName() => '$year年';
 
   @override
   SolarYear next(int n) => SolarYear(year + n);

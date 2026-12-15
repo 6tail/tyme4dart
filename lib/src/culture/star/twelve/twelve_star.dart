@@ -1,4 +1,5 @@
 import '../../../loop_tyme.dart';
+import '../../../sixtycycle/sixty_cycle.dart';
 import 'ecliptic.dart';
 
 /// 黄道黑道十二神
@@ -12,6 +13,12 @@ class TwelveStar extends LoopTyme {
   TwelveStar.fromIndex(int index) : this(index);
 
   TwelveStar.fromName(String name) : super.fromName(names, name);
+
+  static TwelveStar fromSixtyCycle(SixtyCycle parent, SixtyCycle base) => TwelveStar.fromIndex(base.getEarthBranch().getIndex() + (8 - parent.getEarthBranch().getIndex() % 6) * 2);
+
+  static TwelveStar fromDay(SixtyCycle month, SixtyCycle day) => fromSixtyCycle(month, day);
+
+  static TwelveStar fromHour(SixtyCycle day, SixtyCycle hour) => fromSixtyCycle(day, hour);
 
   @override
   TwelveStar next(int n) => TwelveStar(nextIndex(n));

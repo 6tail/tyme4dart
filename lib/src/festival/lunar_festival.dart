@@ -1,5 +1,6 @@
 import '../enums/event_type.dart';
 import '../evt/event.dart';
+import '../unit/month_unit.dart';
 import '../lunar/lunar_day.dart';
 import '../solar/solar_term.dart';
 import '../solar/solar_term_day.dart';
@@ -26,12 +27,14 @@ class LunarFestival extends AbstractFestival {
     if (index < 0 || index >= names.length) {
       return null;
     }
-    int start = index * 8;
-    Event e = Event(names[index], '@${data.substring(start, start + 8)}');
+    Event? e = AbstractFestival.buildEvent(names, data, index);
+    if (e == null) {
+      return null;
+    }
     switch (e.getType()) {
       case EventType.LUNAR_DAY:
-        List<int> m = e.getMonth(year);
-        LunarDay d = LunarDay(m[0], m[1], e.getValue(3));
+        MonthUnit m = e.getMonth(year);
+        LunarDay d = LunarDay(m.getYear(), m.getMonth(), e.getValue(3));
         int offset = e.getValue(5);
         return LunarFestival(index, e, offset == 0 ? d : d.next(offset));
       case EventType.TERM_DAY:
@@ -44,8 +47,10 @@ class LunarFestival extends AbstractFestival {
   static LunarFestival? fromYmd(int year, int month, int day) {
     LunarDay d = LunarDay(year, month, day);
     for (int i = 0, j = names.length; i < j; i++) {
-      int start = i * 8;
-      Event e = Event(names[i], '@${data.substring(start, start + 8)}');
+      Event? e = AbstractFestival.buildEvent(names, data, i);
+      if (e == null) {
+        continue;
+      }
       switch (e.getType()) {
         case EventType.LUNAR_DAY:
           int offset = e.getValue(5);
@@ -54,9 +59,9 @@ class LunarFestival extends AbstractFestival {
               return LunarFestival(i, e, d);
             }
           } else {
-            List<int> m = e.getMonth(d.year);
+            MonthUnit m = e.getMonth(d.year);
             LunarDay next = d.next(-offset);
-            if (next.year == m[0] && next.month == m[1] && next.day == e.getValue(3)) {
+            if (next.year == m.getYear() && next.month == m.getMonth() && next.day == e.getValue(3)) {
               return LunarFestival(i, e, d);
             }
           }

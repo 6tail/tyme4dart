@@ -37,3 +37,13 @@ abstract class SecondUnit extends DayUnit {
     AbstractCulture.validateRange(second, 0, 59, 'second');
   }
 }
+
+class SecondUnitValue extends SecondUnit {
+  SecondUnitValue(super.year, super.month, super.day, super.hour, super.minute, super.second);
+
+  @override
+  String getName() => '';
+
+  @override
+  SecondUnitValue next(int n) => this;
+}

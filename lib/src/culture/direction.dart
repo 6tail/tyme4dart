@@ -1,4 +1,5 @@
 import '../loop_tyme.dart';
+import '../sixtycycle/sixty_cycle.dart';
 import 'element.dart';
 import 'land.dart';
 
@@ -15,6 +16,16 @@ class Direction extends LoopTyme {
   Direction.fromIndex(int index) : this(index);
 
   Direction.fromName(String name) : super.fromName(names, name);
+
+  static Direction monthJupiter(SixtyCycle month) {
+    int n = [7, -1, 1, 3][month.getEarthBranch().next(-2).getIndex() % 4];
+    return n == -1 ? month.getHeavenStem().getDirection() : Direction.fromIndex(n);
+  }
+
+  static Direction dayJupiter(Direction yearJupiter, SixtyCycle day) {
+    int index = day.getIndex();
+    return index % 12 < 6 ? Element(index ~/ 12).getDirection() : yearJupiter;
+  }
 
   @override
   Direction next(int n) => Direction(nextIndex(n));

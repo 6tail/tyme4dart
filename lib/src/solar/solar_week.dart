@@ -1,3 +1,5 @@
+import '../unit/abstract_month.dart';
+import '../unit/abstract_week.dart';
 import '../unit/week_unit.dart';
 import 'solar_day.dart';
 import 'solar_month.dart';
@@ -5,8 +7,8 @@ import 'solar_month.dart';
 /// 公历周
 ///
 /// Author: 6tail
-class SolarWeek extends WeekUnit {
-  SolarWeek(int year, int month, int index, int start): super(year, month, index, start) {
+class SolarWeek extends AbstractWeek {
+  SolarWeek(super.year, super.month, super.index, super.start) {
     validate(year, month, index, start);
   }
 
@@ -22,6 +24,9 @@ class SolarWeek extends WeekUnit {
 
   /// 公历月
   SolarMonth getSolarMonth() => SolarMonth(year, month);
+
+  @override
+  AbstractMonth getAbstractMonth() => getSolarMonth();
 
   /// 位于当年的索引
   int getIndexInYear() {
@@ -40,32 +45,9 @@ class SolarWeek extends WeekUnit {
   String getName() => WeekUnit.names[index];
 
   @override
-  String toString() => '${getSolarMonth()}${getName()}';
-
-  @override
   SolarWeek next(int n) {
-    int d = index + n;
-    SolarMonth m = getSolarMonth();
-    if (n > 0) {
-      int weekCount = m.getWeekCount(start);
-      while (d >= weekCount) {
-        d -= weekCount;
-        m = m.next(1);
-        if (m.getFirstDay().getWeek().getIndex() != start) {
-          d += 1;
-        }
-        weekCount = m.getWeekCount(start);
-      }
-    } else if (n < 0) {
-      while (d < 0) {
-        if (m.getFirstDay().getWeek().getIndex() != start) {
-          d -= 1;
-        }
-        m = m.next(-1);
-        d += m.getWeekCount(start);
-      }
-    }
-    return SolarWeek(m.getYear(), m.getMonth(), d, start);
+    var w = super.next(n);
+    return SolarWeek(w.year, w.month, w.index, start);
   }
 
   /// 第1天的公历日

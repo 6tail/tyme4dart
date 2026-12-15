@@ -1,13 +1,13 @@
+import '../culture/week.dart';
+import '../lunar/lunar_day.dart';
 import '../solar/solar_day.dart';
-import '../unit/day_unit.dart';
+import '../unit/abstract_day.dart';
 import 'rab_byung_month.dart';
 
 /// 藏历日，仅支持藏历1950年十二月初一（公历1951年1月8日）至藏历2050年十二月三十（公历2051年2月11日）
 ///
 /// Author: 6tail
-class RabByungDay extends DayUnit {
-  static const List<String> names = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
-
+class RabByungDay extends AbstractDay {
   /// 是否闰日
   late final bool leap;
 
@@ -62,11 +62,14 @@ class RabByungDay extends DayUnit {
         }
       }
     }
-    return RabByungDay(m.getYear(), m.getMonthWithLeap(), day);
+    return RabByungDay(m.getYear(), m.getMonthValue(), day);
   }
 
   /// 藏历月
   RabByungMonth getRabByungMonth() => RabByungMonth.fromYm(year, month);
+
+  @override
+  Week getWeek() => getSolarDay().getWeek();
 
   /// 是否闰日
   bool isLeap() => leap;
@@ -75,7 +78,7 @@ class RabByungDay extends DayUnit {
   int getDayWithLeap() => leap ? -day : day;
 
   @override
-  String getName() => (leap ? '闰' : '') + names[day - 1];
+  String getName() => (leap ? '闰' : '') + LunarDay.names[day - 1];
 
   @override
   String toString() => getRabByungMonth().toString() + getName();

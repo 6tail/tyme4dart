@@ -1,3 +1,5 @@
+import '../unit/abstract_month.dart';
+import '../unit/abstract_week.dart';
 import '../unit/week_unit.dart';
 import 'lunar_day.dart';
 import 'lunar_month.dart';
@@ -5,8 +7,8 @@ import 'lunar_month.dart';
 /// 农历周
 ///
 /// Author: 6tail
-class LunarWeek extends WeekUnit {
-  LunarWeek(int year, int month, int index, int start): super(year, month, index, start) {
+class LunarWeek extends AbstractWeek {
+  LunarWeek(super.year, super.month, super.index, super.start) {
     validate(year, month, index, start);
   }
 
@@ -24,35 +26,15 @@ class LunarWeek extends WeekUnit {
   LunarMonth getLunarMonth() => LunarMonth(year, month);
 
   @override
+  AbstractMonth getAbstractMonth() => getLunarMonth();
+
+  @override
   String getName() => WeekUnit.names[index];
 
   @override
-  String toString() => '${getLunarMonth()}${getName()}';
-
-  @override
   LunarWeek next(int n) {
-    int d = index + n;
-    LunarMonth m = getLunarMonth();
-    if (n > 0) {
-      int weekCount = m.getWeekCount(start);
-      while (d >= weekCount) {
-        d -= weekCount;
-        m = m.next(1);
-        if (m.getFirstDay().getWeek().getIndex() != start) {
-          d += 1;
-        }
-        weekCount = m.getWeekCount(start);
-      }
-    } else {
-      while (d < 0) {
-        if (m.getFirstDay().getWeek().getIndex() != start) {
-          d -= 1;
-        }
-        m = m.next(-1);
-        d += m.getWeekCount(start);
-      }
-    }
-    return LunarWeek(m.getYear(), m.getMonthWithLeap(), d, start);
+    var w = super.next(n);
+    return LunarWeek(w.year, w.month, w.index, start);
   }
 
   /// 本周第1天的农历日

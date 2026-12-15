@@ -1,6 +1,5 @@
 import '../culture/direction.dart';
 import '../culture/duty.dart';
-import '../culture/element.dart';
 import '../culture/fetus/fetus_day.dart';
 import '../culture/god.dart';
 import '../culture/phase.dart';
@@ -17,18 +16,18 @@ import '../sixtycycle/sixty_cycle.dart';
 import '../sixtycycle/sixty_cycle_day.dart';
 import '../sixtycycle/three_pillars.dart';
 import '../solar/solar_day.dart';
-import '../unit/day_unit.dart';
+import '../unit/abstract_day.dart';
 import 'lunar_hour.dart';
 import 'lunar_month.dart';
 
 /// 农历日
 ///
 /// Author: 6tail
-class LunarDay extends DayUnit {
+class LunarDay extends AbstractDay {
   static const List<String> names = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十', '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
 
   /// 使用[year]农历年、[month]农历月(闰月为负)、[day]农历日初始化
-  LunarDay(int year, int month, int day): super(year, month, day) {
+  LunarDay(super.year, super.month, super.day) {
     validate(year, month, day);
   }
 
@@ -64,6 +63,7 @@ class LunarDay extends DayUnit {
   bool isAfter(LunarDay target) => getCompareIndex() > target.getCompareIndex();
 
   /// 星期
+  @override
   Week getWeek() => getSolarDay().getWeek();
 
   /// 干支
@@ -79,10 +79,7 @@ class LunarDay extends DayUnit {
   NineStar getNineStar() => getSolarDay().getNineStar();
 
   /// 太岁方位
-  Direction getJupiterDirection() {
-    int index = getSixtyCycle().getIndex();
-    return index % 12 < 6 ? Element(index ~/ 12).getDirection() : getLunarMonth().getLunarYear().getJupiterDirection();
-  }
+  Direction getJupiterDirection() => Direction.dayJupiter(getLunarMonth().getLunarYear().getJupiterDirection(), getSixtyCycle());
 
   /// 逐日胎神
   FetusDay getFetusDay() => FetusDay.fromLunarDay(this);
@@ -91,7 +88,7 @@ class LunarDay extends DayUnit {
   PhaseDay getPhaseDay() {
     SolarDay today = getSolarDay();
     LunarMonth m = getLunarMonth().next(1);
-    Phase p = Phase(m.getYear(), m.getMonthWithLeap(), 0);
+    Phase p = Phase(m.getYear(), m.getMonthValue(), 0);
     SolarDay d = p.getSolarDay();
     while (d.isAfter(today)) {
       p = p.next(-1);
@@ -113,7 +110,7 @@ class LunarDay extends DayUnit {
   SixtyCycleDay getSixtyCycleDay() => getSolarDay().getSixtyCycleDay();
 
   /// 二十八宿
-  TwentyEightStar getTwentyEightStar() => TwentyEightStar([10, 18, 26, 6, 14, 22, 2][getSolarDay().getWeek().getIndex()]).next(-7 * getSixtyCycle().getEarthBranch().index);
+  TwentyEightStar getTwentyEightStar() => TwentyEightStar.fromDay(getSixtyCycle(), getSolarDay().getWeek());
 
   /// 农历传统节日
   LunarFestival? getFestival() => LunarFestival.fromYmd(year, month, day);

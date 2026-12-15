@@ -23,7 +23,7 @@ import '../rabbyung/rab_byung_day.dart';
 import '../sixtycycle/hide_heaven_stem.dart';
 import '../sixtycycle/hide_heaven_stem_day.dart';
 import '../sixtycycle/sixty_cycle_day.dart';
-import '../unit/day_unit.dart';
+import '../unit/abstract_day.dart';
 import 'solar_month.dart';
 import 'solar_term.dart';
 import 'solar_term_day.dart';
@@ -32,10 +32,10 @@ import 'solar_week.dart';
 /// 公历日
 ///
 /// Author: 6tail
-class SolarDay extends DayUnit {
+class SolarDay extends AbstractDay {
   static const List<String> names = ['1日', '2日', '3日', '4日', '5日', '6日', '7日', '8日', '9日', '10日', '11日', '12日', '13日', '14日', '15日', '16日', '17日', '18日', '19日', '20日', '21日', '22日', '23日', '24日', '25日', '26日', '27日', '28日', '29日', '30日', '31日'];
 
-  SolarDay(int year, int month, int day): super(year, month, day) {
+  SolarDay(super.year, super.month, super.day) {
     validate(year, month, day);
   }
 
@@ -59,6 +59,7 @@ class SolarDay extends DayUnit {
   SolarMonth getSolarMonth() => SolarMonth(year, month);
 
   /// 星期
+  @override
   Week getWeek() => getJulianDay().getWeek();
 
   @override
@@ -140,7 +141,7 @@ class SolarDay extends DayUnit {
       m = m.next(-1);
       days += m.getDayCount();
     }
-    return LunarDay(m.getYear(), m.getMonthWithLeap(), days + 1);
+    return LunarDay(m.getYear(), m.getMonthValue(), days + 1);
   }
 
   /// 公历现代节日（若无则返回 null）
@@ -164,7 +165,7 @@ class SolarDay extends DayUnit {
   /// 获取月相第几天
   PhaseDay getPhaseDay() {
     LunarMonth lunarMonth = getLunarDay().getLunarMonth().next(1);
-    Phase p = Phase(lunarMonth.getYear(), lunarMonth.getMonthWithLeap(), 0);
+    Phase p = Phase(lunarMonth.getYear(), lunarMonth.getMonthValue(), 0);
     SolarDay d = p.getSolarDay();
     while (d.isAfter(this)) {
       p = p.next(-1);

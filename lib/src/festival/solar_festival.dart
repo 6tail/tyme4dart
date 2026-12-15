@@ -16,16 +16,20 @@ class SolarFestival extends AbstractFestival {
     if (index < 0 || index >= names.length) {
       return null;
     }
-    int start = index * 8;
-    Event e = Event(names[index], '@${data.substring(start, start + 8)}');
+    Event? e = AbstractFestival.buildEvent(names, data, index);
+    if (e == null) {
+      return null;
+    }
     return year < e.getStartYear() ? null : SolarFestival(index, e, SolarDay(year, e.getValue(2), e.getValue(3)));
   }
 
   static SolarFestival? fromYmd(int year, int month, int day) {
     SolarDay d = SolarDay(year, month, day);
     for (int i = 0, j = names.length; i < j; i++) {
-      int start = i * 8;
-      Event e = Event(names[i], '@${data.substring(start, start + 8)}');
+      Event? e = AbstractFestival.buildEvent(names, data, i);
+      if (e == null) {
+        continue;
+      }
       if (d.year >= e.getStartYear() && d.month == e.getValue(2) && d.day == e.getValue(3)) {
         return SolarFestival(i, e, d);
       }

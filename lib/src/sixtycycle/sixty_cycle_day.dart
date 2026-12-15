@@ -1,7 +1,6 @@
 import '../abstract_tyme.dart';
 import '../culture/direction.dart';
 import '../culture/duty.dart';
-import '../culture/element.dart';
 import '../culture/fetus/fetus_day.dart';
 import '../culture/god.dart';
 import '../culture/star/nine/nine_star.dart';
@@ -71,22 +70,19 @@ class SixtyCycleDay extends AbstractTyme {
   Duty getDuty() => Duty(day.getEarthBranch().getIndex() - getMonth().getEarthBranch().getIndex());
 
   /// 黄道黑道十二神
-  TwelveStar getTwelveStar() => TwelveStar(day.getEarthBranch().getIndex() + (8 - getMonth().getEarthBranch().getIndex() % 6) * 2);
+  TwelveStar getTwelveStar() => TwelveStar.fromDay(getMonth(), day);
 
   /// 九星
   NineStar getNineStar() => solarDay.getNineStar();
 
   /// 太岁方位
-  Direction getJupiterDirection() {
-    int index = day.getIndex();
-    return index % 12 < 6 ? Element.fromIndex(index ~/ 12).getDirection() : month.getSixtyCycleYear().getJupiterDirection();
-  }
+  Direction getJupiterDirection() => Direction.dayJupiter(month.getSixtyCycleYear().getJupiterDirection(), day);
 
   /// 逐日胎神
   FetusDay getFetusDay() => FetusDay.fromSixtyCycleDay(this);
 
   /// 二十八宿
-  TwentyEightStar getTwentyEightStar() => TwentyEightStar([10, 18, 26, 6, 14, 22, 2][solarDay.getWeek().getIndex()]).next(-7 * day.getEarthBranch().getIndex());
+  TwentyEightStar getTwentyEightStar() => TwentyEightStar.fromDay(day, solarDay.getWeek());
 
   /// 神煞列表(吉神宜趋，凶神宜忌)
   List<God> getGods() => God.getDayGods(getMonth(), day);

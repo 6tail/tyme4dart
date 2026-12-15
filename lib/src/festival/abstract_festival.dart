@@ -26,6 +26,14 @@ abstract class AbstractFestival extends AbstractTyme {
   @override
   String getName() => event.name;
 
+  static Event? buildEvent(List<String> names, String data, int index) {
+    if (index < 0 || index >= names.length) {
+      return null;
+    }
+    int start = index * 8;
+    return Event(names[index], '@${data.substring(start, start + 8)}');
+  }
+
   @override
   String toString() => '${getDay()} ${getName()}';
 }

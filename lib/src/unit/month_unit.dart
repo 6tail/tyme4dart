@@ -15,3 +15,13 @@ abstract class MonthUnit extends YearUnit {
   @override
   int getCompareIndex() => super.getCompareIndex() + (month > 0 ? month * 2 : -month * 2 + 1) * 100;
 }
+
+class MonthUnitValue extends MonthUnit {
+  MonthUnitValue(super.year, super.month);
+
+  @override
+  String getName() => '$month月';
+
+  @override
+  MonthUnitValue next(int n) => MonthUnitValue(year, month + n);
+}

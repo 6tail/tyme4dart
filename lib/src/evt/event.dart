@@ -1,4 +1,5 @@
 import '../abstract_culture.dart';
+import '../unit/month_unit.dart';
 import '../enums/event_type.dart';
 import '../lunar/lunar_day.dart';
 import '../lunar/lunar_month.dart';
@@ -28,7 +29,7 @@ class Event extends AbstractCulture {
   static EventBuilder builder() => EventBuilder();
 
   static Event? fromName(String name) {
-    Match? match = RegExp(EventManager.regex.replaceFirst('%s', name)).firstMatch(EventManager.data);
+    Match? match = RegExp(EventManager.regex.replaceFirst('%s', RegExp.escape(name))).firstMatch(EventManager.data);
     return match != null ? Event(name, match.group(1)!) : null;
   }
 
@@ -40,14 +41,14 @@ class Event extends AbstractCulture {
 
   int getValue(int index) => _getCharIndex(index) - 31;
 
-  List<int> getMonth(int year) {
+  MonthUnit getMonth(int year) {
     int y = year;
     int m = getValue(2);
     if (m > 12) {
       m = 1;
       y += 1;
     }
-    return [y, m];
+    return MonthUnitValue(y, m);
   }
 
   EventType? getType() => EventType.fromCode(EventManager.chars.indexOf(data[1]));
@@ -73,7 +74,7 @@ class Event extends AbstractCulture {
 
   static List<Event> all() {
     List<Event> l = [];
-    for (Match match in RegExp(EventManager.regex.replaceFirst('%s', r'.[^@]+')).allMatches(EventManager.data)) {
+    for (Match match in RegExp(EventManager.regex.replaceFirst('%s', r'[^@]+')).allMatches(EventManager.data)) {
       l.add(Event(match.group(2)!, match.group(1)!));
     }
     return l;
@@ -118,9 +119,9 @@ class Event extends AbstractCulture {
   }
 
   SolarDay? _getSolarDayBySolarDay(int year) {
-    List<int> month = getMonth(year);
-    int y = month[0];
-    int m = month[1];
+    MonthUnit month = getMonth(year);
+    int y = month.getYear();
+    int m = month.getMonth();
     int d = getValue(3);
     int delay = getValue(4);
     int lastDay = SolarMonth(y, m).getDayCount();
@@ -128,15 +129,22 @@ class Event extends AbstractCulture {
       if (delay == 0) {
         return null;
       }
-      return delay < 0 ? SolarDay(y, m, d + delay) : SolarDay(y, m, lastDay).next(delay);
+      if (delay < 0) {
+        int day = d + delay;
+        if (day > 0 && day <= lastDay) {
+          return SolarDay(y, m, day);
+        }
+        return null;
+      }
+      return SolarDay(y, m, lastDay).next(delay);
     }
     return SolarDay(y, m, d);
   }
 
   SolarDay? _getSolarDayByLunarDay(int year) {
-    List<int> month = getMonth(year);
-    int y = month[0];
-    int m = month[1];
+    MonthUnit month = getMonth(year);
+    int y = month.getYear();
+    int m = month.getMonth();
     int d = getValue(3);
     int delay = getValue(4);
     int lastDay = LunarMonth(y, m).getDayCount();
@@ -144,7 +152,14 @@ class Event extends AbstractCulture {
       if (delay == 0) {
         return null;
       }
-      return delay < 0 ? LunarDay(y, m, d + delay).getSolarDay() : LunarDay(y, m, lastDay).getSolarDay().next(delay);
+      if (delay < 0) {
+        int day = d + delay;
+        if (day > 0 && day <= lastDay) {
+          return LunarDay(y, m, day).getSolarDay();
+        }
+        return null;
+      }
+      return LunarDay(y, m, lastDay).getSolarDay().next(delay);
     }
     return LunarDay(y, m, d).getSolarDay();
   }

@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:math' as math;
 
 import '../jd/julian_day.dart';
@@ -6839,9 +6840,27 @@ class ShouXingUtil {
     return d;
   }
 
-  static double calcShuo(double jd) => calc(false, jd, shuoKb, 14, sb);
+  static final LinkedHashMap<double, double> _qiCache = LinkedHashMap<double, double>();
+  static final LinkedHashMap<double, double> _shuoCache = LinkedHashMap<double, double>();
 
-  static double calcQi(double jd) => calc(true, jd, qiKb, 7, qb);
+  static double _cached(LinkedHashMap<double, double> cache, double jd, double Function(double) calcFn) {
+    double? v = cache[jd];
+    if (v != null) {
+      cache.remove(jd);
+      cache[jd] = v;
+      return v;
+    }
+    v = calcFn(jd);
+    cache[jd] = v;
+    if (cache.length > 13) {
+      cache.remove(cache.keys.first);
+    }
+    return v;
+  }
+
+  static double calcShuo(double jd) => _cached(_shuoCache, jd, (x) => calc(false, x, shuoKb, 14, sb));
+
+  static double calcQi(double jd) => _cached(_qiCache, jd, (x) => calc(true, x, qiKb, 7, qb));
 
   static double qiAccurate(double w) {
     double t = saLonT(w) * 36525;

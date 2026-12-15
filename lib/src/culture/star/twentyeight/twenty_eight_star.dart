@@ -1,7 +1,9 @@
 import '../../../loop_tyme.dart';
+import '../../../sixtycycle/sixty_cycle.dart';
 import '../../animal.dart';
 import '../../land.dart';
 import '../../luck.dart';
+import '../../week.dart';
 import '../../zone.dart';
 import '../seven/seven_star.dart';
 
@@ -16,6 +18,8 @@ class TwentyEightStar extends LoopTyme {
   TwentyEightStar.fromIndex(int index) : this(index);
 
   TwentyEightStar.fromName(String name) : super.fromName(names, name);
+
+  static TwentyEightStar fromDay(SixtyCycle day, Week week) => TwentyEightStar.fromIndex(10 + 8 * week.getIndex() - 7 * day.getEarthBranch().getIndex());
 
   @override
   TwentyEightStar next(int n) => TwentyEightStar(nextIndex(n));
