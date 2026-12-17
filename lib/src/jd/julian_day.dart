@@ -64,7 +64,8 @@ class JulianDay extends AbstractTyme {
   /// 公历时刻
   SolarTime getSolarTime() {
     SecondUnit u = getSecondUnit(true);
-    return SolarTime.fromYmdHms(u.year, u.month, u.day, u.hour, u.minute, u.second);
+    int second = u.second;
+    return second < 60 ? SolarTime.fromYmdHms(u.year, u.month, u.day, u.hour, u.minute, second) : SolarTime.fromYmdHms(u.year, u.month, u.day, u.hour, u.minute, second - 60).next(60);
   }
 
   SecondUnit getSecondUnit(bool withTime) {
