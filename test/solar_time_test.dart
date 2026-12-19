@@ -17,5 +17,11 @@ void main() {
       expect(time.getName(), '13:05:20');
       expect(time.next(3641).getName(), '14:06:01');
     });
+
+    test('test2 - 交节精确时刻在前一天晚上', () {
+      var time = SolarTime.fromYmdHms(1883, 10, 8, 23, 30, 0);
+      expect(time.getTerm().getName(), '寒露');
+      expect(time.getLunarHour().getEightChar().getMonth().getName(), '壬戌');
+    });
   });
 }

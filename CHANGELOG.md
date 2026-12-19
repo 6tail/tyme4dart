@@ -57,3 +57,7 @@
 8. Optimized: Improved performance of calculating the SixtyCycle of the hour.
 9. Optimized: More abstraction and refactoring to reduce duplicate code.
 10. Optimized: RabByungDay reuses the name of LunarDay.
+
+## [1.5.3] - 2026-12-19
+1. Fixed: SolarTime.getTerm() returned the previous solar term between the precise term instant and midnight when the instant falls on the evening of the previous calendar day.
+2. Fixed: JulianDay.getSolarTime() throws an error when seconds are rounded to 60.

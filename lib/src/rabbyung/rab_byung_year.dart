@@ -47,7 +47,7 @@ class RabByungYear extends AbstractTraditionalYear {
     } else {
       String tens = n < 20 ? (s.isEmpty ? '' : '一') : d[n ~/ 10];
       String units = n % 10 > 0 ? d[n % 10] : '';
-      middle = '$s${tens}十$units';
+      middle = '$s$tens十$units';
     }
     return '第$middle饶迥${getElement()}${getZodiac()}年';
   }

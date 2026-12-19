@@ -79,8 +79,16 @@ class SolarTime extends SecondUnit {
   /// 节气
   SolarTerm getTerm() {
     SolarTerm term = getSolarDay().getTerm();
-    if (isBefore(term.getJulianDay().getSolarTime())) {
-      term = term.next(-1);
+    JulianDay precise = term.getJulianDay();
+    if (isBefore(precise.getSolarTime())) {
+      return term.next(-1);
+    }
+    double current = getJulianDay().getDay();
+    if (current >= precise.getDay() + 14) {
+      SolarTerm next = term.next(1);
+      if (current >= next.getJulianDay().getDay()) {
+        return next;
+      }
     }
     return term;
   }
@@ -88,7 +96,7 @@ class SolarTime extends SecondUnit {
   /// 月相
   Phase getPhase() {
     LunarMonth lunarMonth = getLunarHour().getLunarDay().getLunarMonth().next(1);
-    Phase p = Phase.fromIndex(lunarMonth.getYear(), lunarMonth.getMonthWithLeap(), 0);
+    Phase p = Phase.fromIndex(lunarMonth.getYear(), lunarMonth.getMonthValue(), 0);
     while (p.getSolarTime().isAfter(this)) {
       p = p.next(-1);
     }

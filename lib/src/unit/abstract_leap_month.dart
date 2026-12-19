@@ -67,7 +67,7 @@ abstract class AbstractLeapMonth extends AbstractMonth {
 }
 
 class _AbstractLeapMonthUnit extends AbstractLeapMonth {
-  _AbstractLeapMonthUnit(int year, int month) : super(year, month);
+  _AbstractLeapMonthUnit(super.year, super.month);
 
   @override
   String getName() => '';
